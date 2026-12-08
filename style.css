@@ -1,0 +1,407 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000000;
+    overscroll-behavior: none;
+}
+
+body {
+    position: relative;
+    font-family: Arial, sans-serif;
+
+    --accent: #e9cf8b;
+    --accent-border: rgba(233, 207, 139, 0.25);
+    --accent-background: rgba(233, 207, 139, 0.06);
+}
+
+body[data-view="lilies"] {
+
+    --accent: #edbcd5;
+    --accent-border: rgba(237, 188, 213, 0.25);
+    --accent-background: rgba(237, 188, 213, 0.06);
+}
+
+
+/* Pantallas de flores */
+
+#garden,
+#lilyGarden {
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    display: block;
+
+    width: 100%;
+
+    height: calc(
+            100% - 72px - env(safe-area-inset-bottom, 0px)
+    );
+
+    background: #000000;
+
+    transition:
+            opacity 0.45s ease,
+            visibility 0.45s ease;
+}
+
+
+body[data-view="sunflowers"] #garden,
+body[data-view="lilies"] #lilyGarden {
+
+    opacity: 1;
+
+    visibility: visible;
+}
+
+
+body[data-view="sunflowers"] #lilyGarden,
+body[data-view="lilies"] #garden {
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    pointer-events: none;
+}
+
+
+/* Navegación inferior */
+
+.view-navigation {
+
+    position: fixed;
+
+    z-index: 20;
+
+    bottom: calc(
+            18px + env(safe-area-inset-bottom, 0px)
+    );
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 11px;
+}
+
+
+/* Botón sutil */
+
+.view-button {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 12px;
+
+    min-width: 175px;
+
+    padding: 12px 21px;
+
+    border: 1px solid var(--accent-border);
+
+    border-radius: 40px;
+
+    background: var(--accent-background);
+
+    color: var(--accent);
+
+    font-size: 12px;
+
+    font-weight: 400;
+
+    letter-spacing: 0.7px;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    -webkit-tap-highlight-color: transparent;
+
+    transition:
+            background 0.3s ease,
+            color 0.3s ease,
+            border-color 0.3s ease,
+            transform 0.2s ease;
+}
+
+.view-button:hover {
+
+    background: rgba(255, 255, 255, 0.08);
+
+    border-color: var(--accent);
+}
+
+.view-button:active {
+
+    transform: scale(0.95);
+}
+
+
+#viewArrow {
+
+    transition: transform 0.3s ease;
+}
+
+body[data-view="lilies"] #viewArrow {
+
+    transform: rotate(180deg);
+}
+
+
+/* Indicadores de pantalla */
+
+.view-indicators {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 6px;
+}
+
+.view-dot {
+
+    display: block;
+
+    width: 5px;
+
+    height: 5px;
+
+    border-radius: 10px;
+
+    background: #333333;
+
+    transition:
+            width 0.3s ease,
+            background 0.3s ease;
+}
+
+.view-dot.active {
+
+    width: 17px;
+
+    background: var(--accent);
+}
+
+
+/* Ventana de autorización musical */
+
+.music-overlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 9999;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 24px;
+
+    background: rgba(0, 0, 0, 0.84);
+}
+
+.music-overlay[hidden],
+.music-button[hidden] {
+
+    display: none;
+}
+
+.music-card {
+
+    width: 100%;
+
+    max-width: 340px;
+
+    padding: 35px 25px;
+
+    background: #151109;
+
+    border: 1px solid #685022;
+
+    border-radius: 25px;
+
+    text-align: center;
+
+    color: #ffffff;
+
+    box-shadow:
+            0 0 35px rgba(255, 190, 40, 0.10);
+
+    animation: appear 0.6s ease;
+}
+
+.music-icon {
+
+    font-size: 48px;
+
+    margin-bottom: 20px;
+}
+
+.music-card h2 {
+
+    font-size: 23px;
+
+    font-weight: 500;
+
+    color: #fff0ca;
+
+    margin-bottom: 15px;
+}
+
+.music-card p {
+
+    font-size: 14px;
+
+    line-height: 1.7;
+
+    color: #c7b89a;
+
+    margin-bottom: 20px;
+}
+
+.music-card .signature {
+
+    color: #edc66c;
+
+    font-size: 14px;
+
+    font-style: italic;
+
+    margin-bottom: 25px;
+}
+
+.music-button {
+
+    width: 100%;
+
+    border: none;
+
+    border-radius: 30px;
+
+    padding: 15px 20px;
+
+    background: linear-gradient(
+            135deg,
+            #f0c34d,
+            #ba7b19
+    );
+
+    color: #211602;
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.music-button:active {
+
+    transform: scale(0.96);
+}
+
+.skip-button {
+
+    display: block;
+
+    border: none;
+
+    background: transparent;
+
+    margin: 18px auto 0;
+
+    color: #b4a17b;
+
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+button:focus-visible {
+
+    outline: 2px solid var(--accent);
+
+    outline-offset: 4px;
+}
+
+
+@keyframes appear {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(15px) scale(0.96);
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* Optimización para celulares */
+
+@media (max-width: 600px) {
+
+    .view-button {
+
+        padding: 11px 19px;
+
+        min-width: 165px;
+
+        font-size: 11px;
+    }
+
+    .music-card {
+
+        padding: 30px 23px;
+    }
+}
+
+
+/* Accesibilidad */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+
+        animation: none !important;
+
+        transition: none !important;
+    }
+}

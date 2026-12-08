@@ -1,0 +1,389 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#000000">
+
+    <title>Golden Bloom</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-view="sunflowers">
+
+<!-- Primera vista: girasoles -->
+
+<canvas id="garden"
+        role="img"
+        aria-label="Girasoles dorados animados">
+</canvas>
+
+
+<!-- Segunda vista: lirios -->
+
+<canvas id="lilyGarden"
+        role="img"
+        aria-label="Lirios blancos floreciendo"
+        aria-hidden="true">
+</canvas>
+
+
+<!-- Navegación entre vistas -->
+
+<nav class="view-navigation">
+
+    <div class="view-indicators">
+
+            <span class="view-dot active"
+                  id="firstDot"></span>
+
+        <span class="view-dot"
+              id="secondDot"></span>
+
+    </div>
+
+    <button id="changeView"
+            class="view-button"
+            type="button">
+
+            <span id="viewText">
+                Descubrir más
+            </span>
+
+        <svg id="viewArrow"
+             width="17"
+             height="17"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.5"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+
+        </svg>
+
+    </button>
+
+</nav>
+
+
+<!-- Música compartida entre ambas vistas -->
+
+<audio id="backgroundMusic"
+       preload="metadata"
+       src="music/back-to-friends.mp3">
+</audio>
+
+
+<!-- Ventana de autorización musical -->
+
+<div class="music-overlay"
+     id="musicOverlay"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="musicTitle"
+     hidden>
+
+    <div class="music-card">
+
+        <div class="music-icon">🌻</div>
+
+        <h2 id="musicTitle">
+            Una pequeña sorpresa
+        </h2>
+
+        <p id="musicMessage">
+            Disfruta este pequeño detalle acompañado
+            de una canción especial.
+        </p>
+
+        <p class="signature">
+            De Marcos Méndez ♡
+        </p>
+
+        <button class="music-button"
+                id="enableMusic">
+
+            ▶ Activar música
+
+        </button>
+
+        <button class="skip-button"
+                id="skipMusic">
+
+            Continuar sin música
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // Navegación entre pantallas
+
+    const viewButton =
+        document.getElementById("changeView");
+
+    const viewText =
+        document.getElementById("viewText");
+
+    const firstDot =
+        document.getElementById("firstDot");
+
+    const secondDot =
+        document.getElementById("secondDot");
+
+
+    viewButton.addEventListener("click", () => {
+
+        const showLilies =
+            document.body.dataset.view === "sunflowers";
+
+        document.body.dataset.view = showLilies
+            ? "lilies"
+            : "sunflowers";
+
+        viewText.textContent = showLilies
+            ? "Volver a girasoles"
+            : "Descubrir más";
+
+        firstDot.classList.toggle(
+            "active",
+            !showLilies
+        );
+
+        secondDot.classList.toggle(
+            "active",
+            showLilies
+        );
+
+        document.getElementById("garden")
+            .setAttribute("aria-hidden", String(showLilies));
+
+        document.getElementById("lilyGarden")
+            .setAttribute("aria-hidden", String(!showLilies));
+
+        document.dispatchEvent(
+            new Event("viewchange")
+        );
+    });
+
+
+    // Control de música
+
+    const music =
+        document.getElementById("backgroundMusic");
+
+    const overlay =
+        document.getElementById("musicOverlay");
+
+    const enableButton =
+        document.getElementById("enableMusic");
+
+    const skipButton =
+        document.getElementById("skipMusic");
+
+    const message =
+        document.getElementById("musicMessage");
+
+
+    const CHORUS_START = 44;
+
+    music.volume = 0.65;
+
+    let initialized = false;
+    let musicRejected = false;
+    let starting = false;
+    let chorusStart = CHORUS_START;
+
+
+    function prepareMusic() {
+
+        if (initialized || music.readyState < 1) return;
+
+        chorusStart = music.duration > CHORUS_START
+            ? CHORUS_START
+            : 0;
+
+        music.currentTime = chorusStart;
+
+        initialized = true;
+    }
+
+
+    async function startMusic() {
+
+        if (
+            document.hidden ||
+            musicRejected ||
+            starting ||
+            music.error
+        ) return;
+
+        starting = true;
+
+        try {
+
+            prepareMusic();
+
+            await music.play();
+
+            if (document.hidden || musicRejected) {
+
+                music.pause();
+                return;
+            }
+
+            overlay.hidden = true;
+
+        } catch (error) {
+
+            if (!document.hidden && !musicRejected) {
+
+                overlay.hidden = false;
+            }
+
+        } finally {
+
+            starting = false;
+        }
+    }
+
+
+    // Intentar reproducción automática
+
+    music.addEventListener("loadedmetadata", () => {
+
+        prepareMusic();
+
+        startMusic();
+    });
+
+
+    if (music.readyState >= 1) {
+
+        prepareMusic();
+
+        startMusic();
+    }
+
+
+    // Mostrar autorización si el audio no inicia
+
+    setTimeout(() => {
+
+        if (
+            music.paused &&
+            !musicRejected &&
+            !document.hidden &&
+            !music.error
+        ) {
+
+            overlay.hidden = false;
+        }
+
+    }, 1500);
+
+
+    // Activar música manualmente
+
+    enableButton.addEventListener("click", () => {
+
+        musicRejected = false;
+
+        startMusic();
+    });
+
+
+    // Continuar sin música
+
+    skipButton.addEventListener("click", () => {
+
+        musicRejected = true;
+
+        music.pause();
+
+        overlay.hidden = true;
+    });
+
+
+    // Repetir desde el coro
+
+    music.addEventListener("ended", () => {
+
+        music.currentTime = chorusStart;
+
+        if (!document.hidden && !musicRejected) {
+
+            startMusic();
+        }
+    });
+
+
+    // Pausar únicamente al salir de la página
+
+    document.addEventListener("visibilitychange", () => {
+
+        if (document.hidden) {
+
+            music.pause();
+
+        } else if (!musicRejected) {
+
+            startMusic();
+        }
+    });
+
+
+    window.addEventListener("pagehide", () => {
+
+        music.pause();
+    });
+
+
+    window.addEventListener("pageshow", () => {
+
+        if (initialized && !musicRejected) {
+
+            startMusic();
+        }
+    });
+
+
+    // Detectar errores del archivo de música
+
+    music.addEventListener("error", () => {
+
+        if (musicRejected) return;
+
+        message.textContent =
+            "No se pudo cargar la canción. " +
+            "Puedes continuar disfrutando las flores.";
+
+        enableButton.hidden = true;
+
+        overlay.hidden = false;
+    });
+
+</script>
+
+
+<!-- Animaciones independientes -->
+
+<script src="script.js"></script>
+
+<script src="lilies.js"></script>
+
+</body>
+</html>
